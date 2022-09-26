@@ -1,0 +1,33 @@
+{
+  "@renku_data_type": "renku.domain_model.project.Project",
+  "@renku_oid": "project",
+  "agent_version": "1.7.1",
+  "annotations": [],
+  "automated_update": true,
+  "creator": {
+    "@renku_data_type": "renku.domain_model.provenance.agent.Person",
+    "@renku_data_value": {
+      "affiliation": null,
+      "alternate_name": null,
+      "email": "fabian.baerenbold@eawag.ch",
+      "id": "mailto:fabian.baerenbold@eawag.ch",
+      "name": "Fabian Bärenbold"
+    }
+  },
+  "date_created": {
+    "@renku_data_type": "datetime.datetime",
+    "@renku_data_value": "2022-09-26T12:45:59+00:00"
+  },
+  "description": "CTD profiles from small Swiss lakes",
+  "id": "/projects/fabian.baerenbold/small-lake-ctd-profiles",
+  "immutable_template_files": [],
+  "keywords": [],
+  "minimum_renku_version": "1.7.0",
+  "name": "small_lake_ctd_profiles",
+  "template_id": "python-minimal",
+  "template_metadata": "{\"__template_source__\": \"https://github.com/SwissDataScienceCenter/renku-project-template\", \"__template_ref__\": \"0.3.4\", \"__template_id__\": \"python-minimal\", \"__namespace__\": \"fabian.baerenbold\", \"__automated_update__\": true, \"__repository__\": \"https://renkulab.io/gitlab\", \"__sanitized_project_name__\": \"small-lake-ctd-profiles\", \"__project_slug__\": \"fabian.baerenbold/small-lake-ctd-profiles\", \"__project_description__\": \"CTD profiles from small Swiss lakes\", \"__renku_version__\": \"1.7.1\", \"name\": \"small_lake_ctd_profiles\", \"__name__\": \"small_lake_ctd_profiles\", \"__template_version__\": \"fc5953b87e53ec5bd5a3288ce6660b39a9f0107c\"}",
+  "template_ref": "0.3.4",
+  "template_source": "https://github.com/SwissDataScienceCenter/renku-project-template",
+  "template_version": "fc5953b87e53ec5bd5a3288ce6660b39a9f0107c",
+  "version": 9
+}
