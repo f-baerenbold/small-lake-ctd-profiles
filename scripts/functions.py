@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+
+""" This file includes the functions to process a CTD profile """
+
+import os
+import yaml
+import netCDF4
+import numpy as np
+import pandas as pd
+import seawater as sw
+import matplotlib.pyplot as plt
+import pyrsktools
+
+
+def load_directories(yaml_path, lake):
+    with open(yaml_path, "r") as f:
+        directories = yaml.load(f, Loader=yaml.FullLoader)
+    for directory in directories.keys():
+        directories[directory] = directories[directory].replace("{lake}", lake)
+        if not os.path.exists(directories[directory]):
+            os.makedirs(directories[directory])
+    return directories
+
+# Load metadata
+def load_metadata(yaml_path):
+    with open(yaml_path, "r") as f:
+        metadata = yaml.load(f, Loader=yaml.FullLoader)
+    return metadata
+
+def default_salinity_temperature(temperature):
+    return 1.8626 - 0.052908 * temperature + 0.00093057 * temperature ** 2 - 6.78e-6 * temperature ** 3
+
+
+def density(temperature, salinity):
+    rho = 1e3 * (
+                0.9998395 + 6.7914e-5 * temperature - 9.0894e-6 * temperature ** 2 + 1.0171e-7 * temperature ** 3 -
+                1.2846e-9 * temperature ** 4 + 1.1592e-11 * temperature ** 5 - 5.0125e-14 * temperature ** 6 + (
+                    8.181e-4 - 3.85e-6 * temperature + 4.96e-8 * temperature ** 2) * salinity)
+    return rho
+
+def is_number(n):
+    try:
+        float(n)
+    except ValueError:
+        return False
+    else:
+        return True
+
+
+class ProcessCTD(object):
+    def __init__(self):
+        self.water_entry_index = False
+        self.submerged_index = False
+        self.bottom_of_profile_index = False
+
+        self.general_attributes = {
+            "institution": "Eawag",
+            "source": "Eawag small lake CTD profiles",
+            "references": "Eawag small lake CTD profiles",
+            "history": "See history on Renku",
+            "conventions": "CF 1.7",
+            "comment": "Data from an RBR CTD",
+            "title": "Small lake CTD profiles",
+        }
+
+        self.dimensions = {
+            'Depth': {'dim_name': 'depth', 'dim_size': None}
+        }
+
+        self.variables = {
+            'depth': {'var_name': 'depth', 'dim': ('depth',), 'unit': ['m'], 'longname': 'depth', "min": 0,
+                      "max": 100},
+            'press': {'var_name': 'press', 'dim': ('depth',), 'unit': ['dbar'], 'longname': 'pressure', "min": 0,
+                      "max": 100},
+            'temp': {'var_name': 'temp', 'dim': ('depth',), 'unit': ['degC', 'C'], 'longname': 'temperature', "min": -5,
+                     "max": 40},
+            'cond': {'var_name': 'cond', 'dim': ('depth',), 'unit': ['mS/cm'], 'longname': 'conductivity', "min": 0,
+                     "max": 100},
+            'DO_sat': {'var_name': 'DO_sat', 'dim': ('depth',), 'unit': ['%'], 'longname': 'oxygen saturation', "min": 0,
+                    "max": 250},
+            'DO_conc': {'var_name': 'DO_mg', 'dim': ('depth',), 'unit': ['mg/l'], 'longname': 'oxygen concentration',
+                      "min": 0, "max": 1000},
+            'salin': {'var_name': 'salinity', 'dim': ('depth',), 'unit': ['PSU', 'ppt'], 'longname': 'salinity',
+                      "min": 0, "max": 1000},
+            'rho': {'var_name': "rho", 'dim': ('depth',), 'unit': ['kg/m3'], 'longname': "Density",
+                      "min": 900, "max": 1100}
+        }
+
+        self.data = {}
+
+    def read_data(self, input_file_path):
+        # Open and read the RSK file
+        rsk = pyrsktools.RSK(input_file_path)
+        rsk.open()
+        rsk.readdata()
+        self.rsk = rsk
+        self.input_file_path = input_file_path
+
+    def compute_pressure_and_depth(self, lat, patm):
+        # Derive sea pressure from total pressure (note that sea pressure is just the relative pressure, i.e. pressure - patm). There is nothing specific to ocean so we use the rsk method
+        self.rsk.deriveseapressure(patm=patm)
+
+        # Calculate salinity from conductivity and append the channel to the rsk file. Note that we don't use the method of pyrsktools because the latter is for seawater
+        cond20 = default_salinity_temperature(self.rsk.data["temperature"]) * self.rsk.data["conductivity"]
+        y_cond=0.874e-3
+        salinity = y_cond * cond20
+        self.rsk.appendchannel(pyrsktools.channels.Salinity, salinity)
+
+        # freshwater density
+        rho = density(self.rsk.data["temperature"], salinity)
+
+        # Compute depth.
+        depth = 1e4 * self.rsk.data["sea_pressure"] / rho / sw.g(lat)
+        self.rsk.appendchannel(pyrsktools.channels.Depth, depth)
+
+        # This method is for sea water
+        #rsk.derivedepth(latitude=lat)
+
+    def compute_o2_sat(self):
+        self.rsk.deriveO2(toDerive="saturation")
+        self.rsk.data["dissolved_o2_concentration"] = self.rsk.data["dissolved_o2_concentration"]/32
+        self.rsk.printchannels()
+
+    def extract_profile(self, profile_number):
+        self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.05)
+        self.rsk.derivevelocity()
+        self.rsk.removeloops(direction="down",threshold=0.03)
+
+        # Plot to check which profile in the rsk file is the right one (comment "profiles_number" to see all profiles)
+        fig, axes = self.rsk.plotprofiles(
+            channels=["conductivity", "temperature","dissolved_o2_concentration","dissolved_o2_saturation","velocity"],
+            #profiles=profile_number,
+            direction="down",
+            reference="depth"
+        )
+        fig.set_size_inches(12, 8,forward=True)
+        axes[0].legend(range(0,20))
+
+        plt.show()
+
+    def rsk_to_CTD(self,profile_number):
+        profileIndices = self.rsk.getprofilesindices(direction="down")
+
+        self.data["depth"] = self.rsk.data["depth"][profileIndices[profile_number]]
+        self.data["press"] = self.rsk.data["sea_pressure"][profileIndices[profile_number]]
+        self.data["temp"] = self.rsk.data["temperature"][profileIndices[profile_number]]
+        self.data["cond"] = self.rsk.data["conductivity"][profileIndices[profile_number]]
+        self.data["DO_conc"] = self.rsk.data["dissolved_o2_concentration"][profileIndices[profile_number]]
+        self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
+        self.data["salin"] = self.rsk.data["salinity"][profileIndices[profile_number]]
+        self.data["rho"] = density(self.data["temp"], self.data["salin"])
+
+    def check_valid_profile(self, variable, value):
+        if np.nanmax(self.rsk.data[variable]) > value:
+            return True
+        else:
+            return False
+
+    def export_to_netcdf(self, output_directory, level, lake, date):
+        filename = level + "_" + lake + "_" + date + ".nc"
+        filepath = os.path.join(output_directory, filename)
+        ncfile = netCDF4.Dataset(filepath, mode='w', format='NETCDF4')
+
+        # Add global attributes
+        for key in self.general_attributes:
+            safe_key = key.replace("/"," ")
+            setattr(ncfile, safe_key, self.general_attributes[key])
+
+        # Create Dimensions
+        for key, values in self.dimensions.items():
+            ncfile.createDimension(values['dim_name'], values['dim_size'])
+
+        # Create Variables
+        for key, values in self.variables.items():
+            if not (level == 'L2' and any(s in key for s in ['qual'])):
+                var = ncfile.createVariable(values["var_name"], np.float64, values["dim"])
+                var.units = values["unit"][0]
+                var.long_name = values["longname"]
+                var[:] = self.data[key]
+
+        # Close NetCDF file
+        ncfile.close()
+
+    def quality_assurance(self):
+        variables = self.variables.copy().items()
+        for key, values in variables:
+            name = key + "_qual"
+            self.variables[name] = {'var_name': name, 'dim': ('depth',),
+                                    'unit': '0 = nothing to report, 1 = more investigation',
+                                    'longname': name, }
+            qa_data = []
+            d = self.data[key]
+            lv = float(d[0])
+            for i in range(len(d)):
+                qa = 0
+                if self.bottom_of_profile_index and i > self.bottom_of_profile_index:
+                    qa = 1
+                if self.submerged_index and i < self.submerged_index:
+                    qa = 1
+                if not is_number(d[i]):
+                    qa = 1
+                if "min" in values and float(d[i]) < float(values["min"]):
+                    qa = 1
+                if "max" in values and float(d[i]) > float(values["max"]):
+                    qa = 1
+                if float(d[i]) == -999:
+                    qa = 1
+                if key == "depth" and i > 0:
+                    if float(d[i]) <= lv:
+                        qa = 1
+                    else:
+                        lv = float(d[i])
+
+                if key == "cond":
+                    if float(d[i]) < 0.05:
+                        qa = 1
+
+                qa_data.append(qa)
+
+            self.data[name] = np.asarray(qa_data)
+
+    def mask_data(self):
+        # Replace bad values from Level 1B by NaN
+        variables = self.variables.copy().items()
+        for key, values in variables:
+            if '_qual' not in key:
+                key_qual = key + '_qual'
+
+                idx = np.array(self.data[key_qual]) > 0
+
+                masked_data = np.array(self.data[key])
+                masked_data[idx] = np.nan
+
+                self.data[key] = masked_data
+
+        variables = self.variables.copy().items()
+        # Remove data where depth is nan
+        del_ind = []
+        for i in range(len(self.data["depth"])):
+            if np.isnan(self.data["depth"][i]):
+                del_ind.append(i)
+        for key, values in variables:
+            if '_qual' not in key:
+                self.data[key] = np.delete(self.data[key],del_ind)

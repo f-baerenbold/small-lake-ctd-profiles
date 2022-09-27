@@ -1,0 +1,6 @@
+# This file contains all the output directories where the processed data is stored by the main running script
+
+Level0_dir: "./../data/{lake}/Level0"
+Level1A_dir: "./../data/{lake}/Level1A"
+Level1B_dir: "./../data/{lake}/Level1B"
+Level2_dir: "./../data/{lake}/Level2"
