@@ -4,16 +4,9 @@
 import os
 from functions import load_directories, ProcessCTD, load_metadata
 
-lakes = {"Inkwilersee": {"lat": 47.198, "long": 7.664, "alt": 461},
-         "Geistsee": {"lat": 46.762, "long": 7.535, "alt": 660},
-         "Lenkerseeli": {"lat": 46.449, "long": 7.443, "alt": 1065},
-         "Stockseewli": {"lat": 46.600, "long": 8.325, "alt": 1620},
-         "Meiefallseeli": {"lat": 46.587, "long": 7.585, "alt": 1899},
-         "Oberes Baenzlauiseeli": {"lat": 46.693, "long": 8.287, "alt": 2216},
-         "Waldweiher": {"lat": 47.048, "long": 8.285, "alt": 553},
-         "Weiherhus": {"lat": 47.041, "long": 8.219, "alt": 475}}
+# Inkwilersee, Geistsee, Lenkerseeli, Stockseeli, Meiefallseeli, OberesBaenzlauiseeli, Weiherhus
 
-lake = "Lenkerseeli"
+lake = "OberesBaenzlauiseeli"
 
 # Load directory names
 directories = load_directories("directories.yaml", lake)
@@ -29,11 +22,11 @@ files = metadata["Files"]
 for i in range(len(files)):
     print(os.path.join(directories["Level0_dir"], files[i] + '.rsk'))
     CTD = ProcessCTD()
-    CTD.read_data(os.path.join(directories["Level0_dir"], files[i] + '.rsk'))
+    CTD.read_data(os.path.join(directories["Level0_dir"], files[i] + '.rsk'), metadata["Date"][i])
 
     # Calculations
     CTD.compute_pressure_and_depth(metadata["Latitude"], metadata["Patm"][i])
-    CTD.compute_o2_sat()
+    CTD.compute_o2_sat(files[i])
     CTD.extract_profile(metadata["Profile_number"][i])
 
     # Export and quality assurance

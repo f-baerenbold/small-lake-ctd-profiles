@@ -1,0 +1,11 @@
+# This file contains some metadata
+
+Latitude: 47.041
+Longitude: 8.219
+Altitude: 475
+
+# Files
+Files: ["205750_20210810_1246","205750_20220413_1438","205750_20220925_2146"]
+Date: ["20210806","20220413","20220923"]
+Patm: [9.54,9.61,9.61]
+Profile_number: [5,2,0]

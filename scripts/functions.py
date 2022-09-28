@@ -88,11 +88,13 @@ class ProcessCTD(object):
 
         self.data = {}
 
-    def read_data(self, input_file_path):
+    def read_data(self, input_file_path, date):
         # Open and read the RSK file
         rsk = pyrsktools.RSK(input_file_path)
         rsk.open()
-        rsk.readdata()
+        start = pd.to_datetime(date)
+        print(start)
+        rsk.readdata(t1=pd.to_datetime(date,format='%Y%m%d%H%M'))
         self.rsk = rsk
         self.input_file_path = input_file_path
 
@@ -116,15 +118,24 @@ class ProcessCTD(object):
         # This method is for sea water
         #rsk.derivedepth(latitude=lat)
 
-    def compute_o2_sat(self):
-        self.rsk.deriveO2(toDerive="saturation")
-        self.rsk.data["dissolved_o2_concentration"] = self.rsk.data["dissolved_o2_concentration"]/32
+    def compute_o2_sat(self, filename):
+        instrument_id = filename.split("_")[0]
+
+        # Instrument with optical DO. DO output is given as concentration in umol/L and we compute saturation
+        if instrument_id == "205750":
+            self.rsk.deriveO2(toDerive="saturation")
+            self.rsk.data["dissolved_o2_concentration"] = self.rsk.data["dissolved_o2_concentration"]/32
+
+        # Instrument with chemical DO. DO output is given as saturation and we compute concentration in mg/L
+        elif instrument_id == "066131":
+            self.rsk.deriveO2(toDerive="concentration", unit="mg/l")
         self.rsk.printchannels()
 
     def extract_profile(self, profile_number):
-        self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.05)
+        self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.0)
         self.rsk.derivevelocity()
-        self.rsk.removeloops(direction="down",threshold=0.03)
+        self.rsk.removeloops(direction="down",threshold=0.02)
+        self.rsk.binaverage(binBy = "depth", binSize = 0.1, boundary = 0.05, direction = "down")
 
         # Plot to check which profile in the rsk file is the right one (comment "profiles_number" to see all profiles)
         fig, axes = self.rsk.plotprofiles(
@@ -190,7 +201,7 @@ class ProcessCTD(object):
                                     'longname': name, }
             qa_data = []
             d = self.data[key]
-            lv = float(d[0])
+
             for i in range(len(d)):
                 qa = 0
                 if self.bottom_of_profile_index and i > self.bottom_of_profile_index:
@@ -203,16 +214,10 @@ class ProcessCTD(object):
                     qa = 1
                 if "max" in values and float(d[i]) > float(values["max"]):
                     qa = 1
-                if float(d[i]) == -999:
-                    qa = 1
-                if key == "depth" and i > 0:
-                    if float(d[i]) <= lv:
-                        qa = 1
-                    else:
-                        lv = float(d[i])
 
+                # Conductivity below 5 uS/cm is atmosphere (probably not needed)                    
                 if key == "cond":
-                    if float(d[i]) < 0.05:
+                    if float(d[i]) < 0.005:
                         qa = 1
 
                 qa_data.append(qa)
