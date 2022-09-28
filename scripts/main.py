@@ -6,7 +6,7 @@ from functions import load_directories, ProcessCTD, load_metadata
 
 # Inkwilersee, Geistsee, Lenkerseeli, Stockseeli, Meiefallseeli, OberesBaenzlauiseeli, Weiherhus
 
-lake = "OberesBaenzlauiseeli"
+lake = "Meiefallseeli"
 
 # Load directory names
 directories = load_directories("directories.yaml", lake)
@@ -26,7 +26,7 @@ for i in range(len(files)):
 
     # Calculations
     CTD.compute_pressure_and_depth(metadata["Latitude"], metadata["Patm"][i])
-    CTD.compute_o2_sat(files[i])
+    CTD.compute_o2_sat(files[i], metadata["Latitude"], metadata["Altitude"])
     CTD.extract_profile(metadata["Profile_number"][i])
 
     # Export and quality assurance

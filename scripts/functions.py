@@ -38,6 +38,22 @@ def density(temperature, salinity):
                     8.181e-4 - 3.85e-6 * temperature + 4.96e-8 * temperature ** 2) * salinity)
     return rho
 
+# Function taken from CTD pipeline of James/Tomy
+def pressure_correction(T, latitude, altitude):
+    mmHg_mb = 0.750061683
+    mmHg_inHg = 25.3970886
+    standard_pressure_sea_level = 29.92126
+    standard_temperature_sea_level = 15 + 273.15
+    gravitational_acceleration = gr = sw.g(latitude)
+    air_molar_mass = 0.0289644
+    universal_gas_constant = 8.31447
+    baro = (1. / mmHg_mb) * mmHg_inHg * standard_pressure_sea_level * np.exp(
+        (-gravitational_acceleration * air_molar_mass * altitude) / (
+                    universal_gas_constant * standard_temperature_sea_level))
+    u = 10 ** (8.10765 - 1750.286 / (235 + T))
+    press_corr = (baro * mmHg_mb - u) / (760 - u)
+    return press_corr
+
 def is_number(n):
     try:
         float(n)
@@ -118,12 +134,13 @@ class ProcessCTD(object):
         # This method is for sea water
         #rsk.derivedepth(latitude=lat)
 
-    def compute_o2_sat(self, filename):
+    def compute_o2_sat(self, filename, latitude, altitude):
         instrument_id = filename.split("_")[0]
 
         # Instrument with optical DO. DO output is given as concentration in umol/L and we compute saturation
         if instrument_id == "205750":
             self.rsk.deriveO2(toDerive="saturation")
+            self.rsk.data["dissolved_o2_saturation"] = self.rsk.data["dissolved_o2_saturation"]/pressure_correction(self.rsk.data["temperature"], latitude, altitude)
             self.rsk.data["dissolved_o2_concentration"] = self.rsk.data["dissolved_o2_concentration"]/32
 
         # Instrument with chemical DO. DO output is given as saturation and we compute concentration in mg/L
