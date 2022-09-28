@@ -84,6 +84,8 @@ class ProcessCTD(object):
         }
 
         self.variables = {
+            'time': {'var_name': 'time', 'dim': ('depth',), 'unit': ['seconds since 1970-01-01 00:00:00'],
+                     'longname': 'time', "min": 1500000000, "max": 2000000000},
             'depth': {'var_name': 'depth', 'dim': ('depth',), 'unit': ['m'], 'longname': 'depth', "min": 0,
                       "max": 100},
             'press': {'var_name': 'press', 'dim': ('depth',), 'unit': ['dbar'], 'longname': 'pressure', "min": 0,
@@ -111,6 +113,7 @@ class ProcessCTD(object):
         start = pd.to_datetime(date)
         print(start)
         rsk.readdata(t1=pd.to_datetime(date,format='%Y%m%d%H%M'))
+
         self.rsk = rsk
         self.input_file_path = input_file_path
 
@@ -166,7 +169,7 @@ class ProcessCTD(object):
 
         plt.show()
 
-    def rsk_to_CTD(self,profile_number):
+    def rsk_to_CTD(self,profile_number, date):
         profileIndices = self.rsk.getprofilesindices(direction="down")
 
         self.data["depth"] = self.rsk.data["depth"][profileIndices[profile_number]]
@@ -177,6 +180,7 @@ class ProcessCTD(object):
         self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
         self.data["salin"] = self.rsk.data["salinity"][profileIndices[profile_number]]
         self.data["rho"] = density(self.data["temp"], self.data["salin"])
+        self.data['time'] = pd.to_datetime(date,format='%Y%m%d%H%M').timestamp()*np.ones(len(self.data["depth"]))
 
     def check_valid_profile(self, variable, value):
         if np.nanmax(self.rsk.data[variable]) > value:
