@@ -6,7 +6,7 @@ from functions import load_directories, ProcessCTD, load_metadata
 
 # Inkwilersee, Geistsee, Lenkerseeli, Stockseewli, Meiefallseeli, OberesBaenzlauiseeli, Weiherhus
 
-lake = "Weiherhus"
+lake = "Inkwilersee"
 
 # Load directory names
 directories = load_directories("directories.yaml", lake)
