@@ -155,11 +155,10 @@ class ProcessCTD(object):
         self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.0)
         self.rsk.derivevelocity()
         self.rsk.removeloops(direction="down",threshold=0.02)
-        self.rsk.binaverage(binBy = "depth", binSize = 0.1, boundary = 0.05, direction = "down")
 
         # Plot to check which profile in the rsk file is the right one (comment "profiles_number" to see all profiles)
         fig, axes = self.rsk.plotprofiles(
-            channels=["conductivity", "temperature","dissolved_o2_concentration","dissolved_o2_saturation","velocity"],
+            channels=["conductivity", "temperature","velocity"],
             #profiles=profile_number,
             direction="down",
             reference="depth"
@@ -169,24 +168,22 @@ class ProcessCTD(object):
 
         plt.show()
 
-    def rsk_to_CTD(self,profile_number, date):
+    def binaverage_data(self):
+        self.rsk.binaverage(binBy = "depth", binSize = 0.1, boundary = 0.05, direction = "down")
+
+    def rsk_to_CTD(self,profile_number, date, level):
         profileIndices = self.rsk.getprofilesindices(direction="down")
 
         self.data["depth"] = self.rsk.data["depth"][profileIndices[profile_number]]
         self.data["press"] = self.rsk.data["sea_pressure"][profileIndices[profile_number]]
         self.data["temp"] = self.rsk.data["temperature"][profileIndices[profile_number]]
         self.data["cond"] = self.rsk.data["conductivity"][profileIndices[profile_number]]
-        self.data["DO_conc"] = self.rsk.data["dissolved_o2_concentration"][profileIndices[profile_number]]
-        self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
+        if level == "L2":
+            self.data["DO_conc"] = self.rsk.data["dissolved_o2_concentration"][profileIndices[profile_number]]
+            self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
         self.data["salin"] = self.rsk.data["salinity"][profileIndices[profile_number]]
         self.data["rho"] = density(self.data["temp"], self.data["salin"])
         self.data['time'] = pd.to_datetime(date,format='%Y%m%d%H%M').timestamp()*np.ones(len(self.data["depth"]))
-
-    def check_valid_profile(self, variable, value):
-        if np.nanmax(self.rsk.data[variable]) > value:
-            return True
-        else:
-            return False
 
     def export_to_netcdf(self, output_directory, level, lake, date):
         filename = level + "_" + lake + "_" + date + ".nc"
@@ -205,10 +202,11 @@ class ProcessCTD(object):
         # Create Variables
         for key, values in self.variables.items():
             if not (level == 'L2' and any(s in key for s in ['qual'])):
-                var = ncfile.createVariable(values["var_name"], np.float64, values["dim"])
-                var.units = values["unit"][0]
-                var.long_name = values["longname"]
-                var[:] = self.data[key]
+                if not (level == 'L1' and ('DO' in key)):
+                    var = ncfile.createVariable(values["var_name"], np.float64, values["dim"])
+                    var.units = values["unit"][0]
+                    var.long_name = values["longname"]
+                    var[:] = self.data[key]
 
         # Close NetCDF file
         ncfile.close()
@@ -236,9 +234,9 @@ class ProcessCTD(object):
                 if "max" in values and float(d[i]) > float(values["max"]):
                     qa = 1
 
-                # Conductivity below 5 uS/cm is atmosphere (probably not needed)                    
+                # Conductivity below 2 uS/cm is atmosphere (probably not needed)                    
                 if key == "cond":
-                    if float(d[i]) < 0.005:
+                    if float(d[i]) < 0.002:
                         qa = 1
 
                 qa_data.append(qa)

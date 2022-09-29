@@ -4,9 +4,9 @@
 import os
 from functions import load_directories, ProcessCTD, load_metadata
 
-# Inkwilersee, Geistsee, Lenkerseeli, Stockseeli, Meiefallseeli, OberesBaenzlauiseeli, Weiherhus
+# Inkwilersee, Geistsee, Lenkerseeli, Stockseewli, Meiefallseeli, OberesBaenzlauiseeli, Weiherhus
 
-lake = "OberesBaenzlauiseeli"
+lake = "Weiherhus"
 
 # Load directory names
 directories = load_directories("directories.yaml", lake)
@@ -28,16 +28,23 @@ for i in range(len(files)):
     if metadata["Date"][i] == "202208130600":
         metadata["Date"][i] = "202208040700"
 
-    # Calculations
+    # Compute relative pressure and depth and find the right profile in the datafile
     CTD.compute_pressure_and_depth(metadata["Latitude"], metadata["Patm"][i])
-    CTD.compute_o2_sat(files[i], metadata["Latitude"], metadata["Altitude"])
     CTD.extract_profile(metadata["Profile_number"][i])
 
-    # Export and quality assurance
-    CTD.rsk_to_CTD(metadata["Profile_number"][i], metadata["Date"][i])
-    CTD.export_to_netcdf(directories["Level1A_dir"], "L1A", lake, metadata["Date"][i])
+    # Copy to CTD object and export as Level 1 data
+    CTD.rsk_to_CTD(metadata["Profile_number"][i], metadata["Date"][i], "L1")
+    CTD.export_to_netcdf(directories["Level1_dir"], "L1", lake, metadata["Date"][i])
+
+    # Compute dissolved O2 from saturation (or vice versa, depending on instrument)
+    CTD.compute_o2_sat(files[i], metadata["Latitude"], metadata["Altitude"])
+
+    # Bin-average data
+    CTD.binaverage_data()
+
+    # Copy from rsk to CTD object again (O2 calculation and bin-averaging are done within the rsk database), do quality assurance and export as Level 2 data
+    CTD.rsk_to_CTD(metadata["Profile_number"][i], metadata["Date"][i], "L2")
     CTD.quality_assurance()
-    CTD.export_to_netcdf(directories["Level1B_dir"], "L1B", lake, metadata["Date"][i])
     CTD.mask_data()
     CTD.export_to_netcdf(directories["Level2_dir"], "L2", lake, metadata["Date"][i])
 
