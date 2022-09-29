@@ -2,39 +2,39 @@
 
 CTD profiles from small Swiss lakes
 
-## Introduction
+## Project information
 
-This is a Renku project - basically a git repository with some
-bells and whistles. You'll find we have already created some
-useful things like `data` and `notebooks` directories and
-a `Dockerfile`.
+This is a git data repository for the RBR CTDO (conductivity, temperature, depth, oxygen) data of the profiles in small lakes within the BAFU temperature monitoring pilote project.
+Owner: Swiss Federal Institute of Aquatic Science and Technology (Eawag)
+Contact: Fabian Bärenbold (fabian.baerenbold@eawag.ch), Damien Bouffard (damien.bouffard@eawag.ch) or Martin Schmid (martin.schmid@eawag.ch)
 
-## Working with the project
+## Instruments
 
-The simplest way to start your project is right from the Renku
-platform - just click on the `Environments` tab and start a new session.
-This will start an interactive environment right in your browser.
+The instruments used are RBR concertos with SN 205750 and 066131 from Eawag.
+The initial accuracies for temperature and conductivity are +-0.002 °C and 0.003 mS/cm with stabilities of 0.002 °C and 0.010 mS/cm per year respectively.
+Accuracy of DO: +-2 %
 
-To work with the project anywhere outside the Renku platform,
-click the `Settings` tab where you will find the
-git repo URLs - use `git` to clone the project on whichever machine you want.
+## Data
 
-### Changing interactive environment dependencies
+The data can be found in the folder `data`. The data is structured as follows:
 
-Initially we install a very minimal set of packages to keep the images small.
-However, you can add python and conda packages in `requirements.txt` and
-`environment.yml` to your heart's content. If you need more fine-grained
-control over your environment, please see [the documentation](https://renku.readthedocs.io/en/latest/user/advanced_interfaces.html#dockerfile-modifications).
+- **metadata**: Metadata including coordinates, altitude, file names, start datetime and profile number
 
-## Project configuration
+- **Level 0**: Raw data in rsk file. One file includes all data which was measured during a campaign (until download and deletion of data from instrument).
 
-Project options can be found in `.renku/renku.ini`. In this
-project there is currently only one option, which specifies
-the default type of environment to open, in this case `/lab` for
-JupyterLab. You may also choose `/tree` to get to the "classic" Jupyter
-interface.
+- **Level 1A**: Raw data + relative pressure and depth stored to NetCDF file as depth profile (extracted from data file using the user-defined "profile number"). Attributes (such as sensors used, units, description of data, etc.) are added to the data.
 
-## Moving forward
+- **Level 2**: Dissolved oxygen is computed from O2 saturation (or vice versa) and the data is bin-averaged (to 0.10 m). Quality check is done and the bad data is masked.
 
-Once you feel at home with your project, we recommend that you replace
-this README file with your own project documentation! Happy data wrangling!
+## Quality assurance
+
+Quality checks include range validation, data type checking and flagging missing data.
+
+## Data processing
+
+Add the rsk file to the Level0 folder and add the metadata (file name, datetime and profile number) to the existing metadata file. The initial profile number should be 0 (i.e. the first profile in the data file). When running the script, a plot will pop-up and help to decide which profile number is best.
+The python processing scripts are stored in the `scripts` folder. The main script can be run (install Python 3.8 or newer) by changing the
+lake name and measurement period in the main file and then using the following command:
+```bash
+python .\main.py
+```
