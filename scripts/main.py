@@ -39,8 +39,11 @@ for i in range(len(files)):
     # Compute dissolved O2 from saturation (or vice versa, depending on instrument)
     CTD.compute_o2_sat(files[i], metadata["Latitude"], metadata["Altitude"])
 
-    # Bin-average data
-    CTD.binaverage_data()
+    # Bin-average data (not reasonable here because of rather low vertical resolution of 5-15 cm...)
+    #CTD.binaverage_data()
+
+    # Plot data (to identify the correct profile)
+    CTD.plot_data()
 
     # Copy from rsk to CTD object again (O2 calculation and bin-averaging are done within the rsk database), do quality assurance and export as Level 2 data
     CTD.rsk_to_CTD(metadata["Profile_number"][i], metadata["Date"][i], "L2")

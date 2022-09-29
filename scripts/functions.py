@@ -156,6 +156,10 @@ class ProcessCTD(object):
         self.rsk.derivevelocity()
         self.rsk.removeloops(direction="down",threshold=0.02)
 
+    def binaverage_data(self):
+        self.rsk.binaverage(binBy = "depth", binSize = 0.10, boundary = 0, direction = "down")
+
+    def plot_data(self):
         # Plot to check which profile in the rsk file is the right one (comment "profiles_number" to see all profiles)
         fig, axes = self.rsk.plotprofiles(
             channels=["conductivity", "temperature","velocity"],
@@ -167,9 +171,6 @@ class ProcessCTD(object):
         axes[0].legend(range(0,20))
 
         plt.show()
-
-    def binaverage_data(self):
-        self.rsk.binaverage(binBy = "depth", binSize = 0.1, boundary = 0.05, direction = "down")
 
     def rsk_to_CTD(self,profile_number, date, level):
         profileIndices = self.rsk.getprofilesindices(direction="down")
