@@ -15,7 +15,7 @@ from functions import load_directories, ProcessCTD, load_metadata
 # LacdeMorgins
 # LacduGrandSaint-Bernard
 
-lake = "LacduGrandSaintBernard"
+lake = "LacdeMorgins"
 
 # Load directory names
 directories = load_directories("directories.yaml", lake)
@@ -33,9 +33,18 @@ for i in range(len(files)):
     CTD = ProcessCTD()
     CTD.read_data(os.path.join(directories["Level0_dir"], files[i] + '.rsk'), metadata["Date"][i])
     
-    # For this date there was a problem with the timestamp of the instrument. We need the "wrong" date for the file reading, but we need the right one afterwards
+    # For this dates there was a problem with the timestamp of the instrument. We need the "wrong" date for the file reading, but we need the right one afterwards
     if metadata["Date"][i] == "202208130600":
         metadata["Date"][i] = "202208040700"
+
+    if metadata["Date"][i] == "202207240800":
+        metadata["Date"][i] = "202207190720"
+
+    if metadata["Date"][i] == "202207281200":
+        metadata["Date"][i] = "202207191305"
+
+    if metadata["Date"][i] == "202207281000":
+        metadata["Date"][i] = "202207191115"
 
     # Compute relative pressure and depth and find the right profile in the datafile
     CTD.compute_pressure_and_depth(metadata["Latitude"], metadata["Patm"][i])
