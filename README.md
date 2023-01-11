@@ -13,6 +13,7 @@ Contact: Fabian Bärenbold (fabian.baerenbold@eawag.ch), Damien Bouffard (damien
 The instruments used are RBR concertos with SN 205750 and 066131 from Eawag.
 The initial accuracies for temperature and conductivity are +-0.002 °C and 0.003 mS/cm with stabilities of 0.002 °C and 0.010 mS/cm per year respectively.
 Accuracy of DO: +-2 %
+Note that conductivity is given at the ambient temperature of the respective depth (not specific conductivity!).
 
 ## Data
 
