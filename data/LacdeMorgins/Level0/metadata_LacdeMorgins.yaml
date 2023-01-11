@@ -1,0 +1,11 @@
+# This file contains some metadata
+
+Latitude: 46.2486
+Longitude: 7.8470
+Altitude: 1367
+
+# Files
+Files: ["205750_20220804_0610"]
+Date: ["202207281000"] # Actual date is 19.07.2022 at 11:15 UTC. The time of the CTD was off by around 9 days.
+Patm: [8.8]
+Profile_number: [0]
