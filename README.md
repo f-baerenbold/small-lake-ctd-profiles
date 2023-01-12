@@ -4,7 +4,7 @@ CTD profiles from small Swiss lakes
 
 ## Project information
 
-This is a git data repository for the RBR CTDO (conductivity, temperature, depth, oxygen) data of the profiles in small lakes within the BAFU temperature monitoring pilote project.
+This is a git data repository for the RBR CTDO (conductivity, temperature, depth, oxygen) data of the profiles in small lakes within the BAFU temperature monitoring pilote project or from other related projects.
 Owner: Swiss Federal Institute of Aquatic Science and Technology (Eawag)
 Contact: Fabian Bärenbold (fabian.baerenbold@eawag.ch), Damien Bouffard (damien.bouffard@eawag.ch) or Martin Schmid (martin.schmid@eawag.ch)
 
