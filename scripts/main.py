@@ -13,9 +13,9 @@ from functions import load_directories, ProcessCTD, load_metadata
 # Weiherhus
 # LacdeTaney
 # LacdeMorgins
-# LacduGrandSaint-Bernard
+# LacduGrandSaintBernard
 
-lake = "LacdeMorgins"
+lake = "OberesBaenzlauiseeli"
 
 # Load directory names
 directories = load_directories("directories.yaml", lake)

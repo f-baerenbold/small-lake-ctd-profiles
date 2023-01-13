@@ -122,9 +122,9 @@ class ProcessCTD(object):
         self.rsk.deriveseapressure(patm=patm)
 
         # Calculate salinity from conductivity and append the channel to the rsk file. Note that we don't use the method of pyrsktools because the latter is for seawater
-        cond20 = default_salinity_temperature(self.rsk.data["temperature"]) * self.rsk.data["conductivity"]
+        cond20 = default_salinity_temperature(self.rsk.data["temperature"]) * self.rsk.data["conductivity"] # in mS/cm
         y_cond = 0.90e-3 # According to Wüest et al., 1996 with only calcium carbonates
-        salinity = y_cond * cond20
+        salinity = y_cond * cond20 * 1000 # conversion factor mS/cm => uS/cm
         self.rsk.appendchannel(pyrsktools.channels.Salinity, salinity)
 
         # freshwater density
