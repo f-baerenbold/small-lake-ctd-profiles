@@ -1,0 +1,134 @@
+{
+  "comment" : "",
+  "version" : {
+    "file" : "1.0.0",
+    "ruskin" : "2.20.0"
+  },
+  "export" : {
+    "exporttime" : "2023-06-01 20:41:57.956",
+    "starttime" : "2023-06-01 08:14:16.000",
+    "endtime" : "2023-06-01 08:20:06.500"
+  },
+  "instrument" : {
+    "serial" : 66131,
+    "model" : "RBRconcerto³",
+    "fwtype" : 104,
+    "fwversion" : 1.128
+  },
+  "dataheader" : [ {
+    "index" : 1,
+    "name" : "Time",
+    "format" : "yyyy-MM-dd HH:mm:ss.SSS"
+  }, {
+    "index" : 1,
+    "name" : "Conductivity",
+    "units" : "mS/cm",
+    "calibration" : {
+      "time" : "2018-07-13 10:38:29.000",
+      "C0" : 0.0373553,
+      "C1" : 163.4139,
+      "X0" : 7.8847114E-4,
+      "X1" : -1.3169902E-5,
+      "X2" : 6.0E-7,
+      "X3" : 14.963572,
+      "X4" : 10.0
+    }
+  }, {
+    "index" : 2,
+    "name" : "Temperature",
+    "units" : "Degrees_C",
+    "calibration" : {
+      "time" : "2018-07-05 10:09:13.000",
+      "C0" : 0.0035325242,
+      "C1" : -2.5426113E-4,
+      "C2" : 2.4569545E-6,
+      "C3" : -7.917563E-8
+    }
+  }, {
+    "index" : 3,
+    "name" : "Pressure",
+    "units" : "dbar",
+    "sensor" : "H164052",
+    "calibration" : {
+      "time" : "2018-07-05 16:22:09.000",
+      "C0" : -42.803806,
+      "C1" : 2215.7573,
+      "C2" : 142.27953,
+      "C3" : -11.711537,
+      "X0" : 10.0988,
+      "X1" : 0.14707081,
+      "X2" : 6.39705E-4,
+      "X3" : 5.16139E-6,
+      "X4" : -9.0759466E-5,
+      "X5" : 23.4
+    }
+  }, {
+    "index" : 4,
+    "name" : "Dissolved O2 saturation",
+    "units" : "%",
+    "calibration" : {
+      "time" : "2023-04-05 13:20:25.000",
+      "C0" : 1029.0078,
+      "C1" : -2064.4475
+    }
+  }, {
+    "index" : 5,
+    "name" : "Turbidity",
+    "units" : "NTU",
+    "ranging" : "Auto",
+    "sensor" : "16139",
+    "calibration" : {
+      "time" : "2018-07-11 09:17:44.000",
+      "C0" : 3187.8262,
+      "C1" : -4351.119
+    }
+  }, {
+    "index" : 6,
+    "name" : "Sea pressure",
+    "units" : "dbar"
+  }, {
+    "index" : 7,
+    "name" : "Depth",
+    "units" : "m"
+  }, {
+    "index" : 8,
+    "name" : "Salinity",
+    "units" : "PSU"
+  }, {
+    "index" : 9,
+    "name" : "Speed of sound",
+    "units" : "m/s"
+  }, {
+    "index" : 10,
+    "name" : "Specific conductivity",
+    "units" : "uS/cm"
+  }, {
+    "index" : 13,
+    "name" : "Density anomaly",
+    "units" : "kg/m³"
+  }, {
+    "index" : 14,
+    "name" : "Dissolved O2 concentration",
+    "units" : ""
+  } ],
+  "schedule" : {
+    "loggertime" : "2023-06-01 22:39:43.189",
+    "starttime" : "2000-01-01 01:00:00.000",
+    "endtime" : "2099-12-31 01:00:00.000"
+  },
+  "sampling" : {
+    "mode" : "CONTINUOUS",
+    "period" : "500"
+  },
+  "parameters" : {
+    "atmpressure" : 10.1325,
+    "density" : 1.0,
+    "altitude" : 0.0,
+    "temperature" : 0.0,
+    "pressure" : 10.1325,
+    "conductivity" : 42.914,
+    "salinity" : 0.0,
+    "spec_cond_coeff" : 0.0191,
+    "offsetfromutc" : 0.0
+  }
+}
