@@ -112,7 +112,11 @@ class ProcessCTD(object):
         rsk.open()
         start = pd.to_datetime(date)
         print(start)
-        rsk.readdata(t1=pd.to_datetime(date,format='%Y%m%d%H%M'))
+        if input_file_path.split("\\")[1] == "205750_20230905_1236.rsk":
+            print('Special treatment for Meiefallseeli 2023')
+            rsk.readdata(t1=pd.to_datetime(date,format='%Y%m%d%H%M'),t2=pd.to_datetime("20230905095200",format='%Y%m%d%H%M%S'))
+        else:
+            rsk.readdata(t1=pd.to_datetime(date,format='%Y%m%d%H%M'))
 
         self.rsk = rsk
         self.input_file_path = input_file_path
@@ -152,7 +156,11 @@ class ProcessCTD(object):
         self.rsk.printchannels()
 
     def extract_profile(self, profile_number):
-        self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.0)
+        if self.input_file_path.split("\\")[1] == "205750_20230905_1236.rsk":
+            print('Special treatment for Meiefallseeli 2023')
+            self.rsk.computeprofiles(pressureThreshold=2.0,conductivityThreshold=0.01)
+        else:
+            self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.01)
         self.rsk.derivevelocity()
         self.rsk.removeloops(direction="down",threshold=0.02)
 
