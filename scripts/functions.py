@@ -160,7 +160,7 @@ class ProcessCTD(object):
             print('Special treatment for Meiefallseeli 2023')
             self.rsk.computeprofiles(pressureThreshold=2.0,conductivityThreshold=0.01)
         else:
-            self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.01)
+            self.rsk.computeprofiles(pressureThreshold=0.5,conductivityThreshold=0.0)
         self.rsk.derivevelocity()
         self.rsk.removeloops(direction="down",threshold=0.02)
 
