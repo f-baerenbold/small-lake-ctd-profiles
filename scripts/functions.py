@@ -27,8 +27,9 @@ def load_metadata(yaml_path):
         metadata = yaml.load(f, Loader=yaml.FullLoader)
     return metadata
 
-def default_salinity_temperature(temperature):
-    return 1.8626 - 0.052908 * temperature + 0.00093057 * temperature ** 2 - 6.78e-6 * temperature ** 3
+# Ambühl formula
+def compute_K(temperature):
+    return 1.721183 - 0.05413696 * temperature + 0.0011484224 * temperature ** 2 - 0.00001226563 * temperature ** 3
 
 
 def density(temperature, salinity):
@@ -128,7 +129,9 @@ class ProcessCTD(object):
         self.rsk.deriveseapressure(patm=patm)
 
         # Calculate salinity from conductivity and append the channel to the rsk file. Note that we don't use the method of pyrsktools because the latter is for seawater
-        cond20 = default_salinity_temperature(self.rsk.data["temperature"]) * self.rsk.data["conductivity"] # in mS/cm
+        cond20 = compute_K(self.rsk.data["temperature"]) * self.rsk.data["conductivity"] # in mS/cm
+        self.rsk.appendchannel(pyrsktools.channels.SpecificConductivity, cond20)
+        
         y_cond = 0.90e-3 # According to Wüest et al., 1996 with only calcium carbonates
         salinity = y_cond * cond20 * 1000 # conversion factor mS/cm => uS/cm
         self.rsk.appendchannel(pyrsktools.channels.Salinity, salinity)
@@ -189,7 +192,7 @@ class ProcessCTD(object):
         self.data["press"] = self.rsk.data["sea_pressure"][profileIndices[profile_number]]
         self.data["temp"] = self.rsk.data["temperature"][profileIndices[profile_number]]
         self.data["cond"] = self.rsk.data["conductivity"][profileIndices[profile_number]]
-        self.data["cond20"] = default_salinity_temperature(self.data["temp"]) * self.data["cond"]
+        self.data["cond20"] = self.rsk.data["specific_conductivity"][profileIndices[profile_number]]
         if level == "L2":
             self.data["DO_conc"] = self.rsk.data["dissolved_o2_concentration"][profileIndices[profile_number]]
             self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
