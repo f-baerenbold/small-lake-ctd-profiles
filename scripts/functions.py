@@ -94,6 +94,8 @@ class ProcessCTD(object):
                      "max": 40},
             'cond': {'var_name': 'cond', 'dim': ('depth',), 'unit': ['mS/cm'], 'longname': 'conductivity', "min": 0,
                      "max": 100},
+            'cond20': {'var_name': 'cond20', 'dim': ('depth',), 'unit': ['mS/cm'], 'longname': 'conductivity at 20 °C', "min": 0,
+                     "max": 100},
             'DO_sat': {'var_name': 'DO_sat', 'dim': ('depth',), 'unit': ['%'], 'longname': 'oxygen saturation', "min": 0,
                     "max": 250},
             'DO_conc': {'var_name': 'DO_mg', 'dim': ('depth',), 'unit': ['mg/l'], 'longname': 'oxygen concentration',
@@ -187,6 +189,7 @@ class ProcessCTD(object):
         self.data["press"] = self.rsk.data["sea_pressure"][profileIndices[profile_number]]
         self.data["temp"] = self.rsk.data["temperature"][profileIndices[profile_number]]
         self.data["cond"] = self.rsk.data["conductivity"][profileIndices[profile_number]]
+        self.data["cond20"] = default_salinity_temperature(self.data["temp"]) * self.data["cond"]
         if level == "L2":
             self.data["DO_conc"] = self.rsk.data["dissolved_o2_concentration"][profileIndices[profile_number]]
             self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
