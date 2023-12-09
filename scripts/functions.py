@@ -97,10 +97,6 @@ class ProcessCTD(object):
                      "max": 100},
             'cond20': {'var_name': 'cond20', 'dim': ('depth',), 'unit': ['mS/cm'], 'longname': 'conductivity at 20 °C', "min": 0,
                      "max": 100},
-            'DO_sat': {'var_name': 'DO_sat', 'dim': ('depth',), 'unit': ['%'], 'longname': 'oxygen saturation', "min": 0,
-                    "max": 250},
-            'DO_conc': {'var_name': 'DO_mg', 'dim': ('depth',), 'unit': ['mg/l'], 'longname': 'oxygen concentration',
-                      "min": 0, "max": 1000},
             'salin': {'var_name': 'salinity', 'dim': ('depth',), 'unit': ['PSU', 'ppt'], 'longname': 'salinity',
                       "min": 0, "max": 1000},
             'rho': {'var_name': "rho", 'dim': ('depth',), 'unit': ['kg/m3'], 'longname': "Density",
@@ -147,16 +143,20 @@ class ProcessCTD(object):
         #rsk.derivedepth(latitude=lat)
 
     def compute_o2_sat(self, filename, latitude, altitude):
-        instrument_id = filename.split("_")[0]
+        self.instrument_id = filename.split("_")[0]
 
+        if not self.instrument_id == "060506":
+            self.variables['DO_sat'] = {'var_name': 'DO_sat', 'dim': ('depth',), 'unit': ['%'], 'longname': 'oxygen saturation', "min": 0,"max": 250}
+            self.variables['DO_conc'] = {'var_name': 'DO_mg', 'dim': ('depth',), 'unit': ['mg/l'], 'longname': 'oxygen concentration',"min": 0, "max": 1000}
+        
         # Instrument with optical DO. DO output is given as concentration in umol/L and we compute saturation
-        if instrument_id == "205750":
+        if self.instrument_id == "205750":
             self.rsk.deriveO2(toDerive="saturation")
             self.rsk.data["dissolved_o2_saturation"] = self.rsk.data["dissolved_o2_saturation"]/pressure_correction(self.rsk.data["temperature"], latitude, altitude)
             self.rsk.data["dissolved_o2_concentration"] = self.rsk.data["dissolved_o2_concentration"]/32
 
         # Instrument with chemical DO. DO output is given as saturation and we compute concentration in mg/L
-        elif instrument_id == "066131":
+        elif self.instrument_id == "066131":
             self.rsk.deriveO2(toDerive="concentration", unit="mg/l")
         self.rsk.printchannels()
 
@@ -193,7 +193,7 @@ class ProcessCTD(object):
         self.data["temp"] = self.rsk.data["temperature"][profileIndices[profile_number]]
         self.data["cond"] = self.rsk.data["conductivity"][profileIndices[profile_number]]
         self.data["cond20"] = self.rsk.data["specific_conductivity"][profileIndices[profile_number]]
-        if level == "L2":
+        if level == "L2" and not self.instrument_id == "060506":
             self.data["DO_conc"] = self.rsk.data["dissolved_o2_concentration"][profileIndices[profile_number]]
             self.data["DO_sat"] = self.rsk.data["dissolved_o2_saturation"][profileIndices[profile_number]]
         self.data["salin"] = self.rsk.data["salinity"][profileIndices[profile_number]]
